@@ -70,7 +70,8 @@ app.use((req, res, next) => {
 });
 
 // Serve static frontend files
-app.use(express.static(path.join(__dirname, '..', '..', 'frontend')));
+const frontendPath = path.join(__dirname, '..', 'frontend');
+app.use(express.static(frontendPath));
 
 app.get('/health', (req, res) => {
   try {
@@ -118,7 +119,7 @@ app.get('*', (req, res, next) => {
   if (req.url.startsWith('/api')) {
     return next();
   }
-  res.sendFile(path.join(__dirname, '..', '..', 'frontend', 'index.html'));
+  res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
 });
 
 // Global error handler

@@ -9,10 +9,10 @@ const JWT_SECRET = process.env.JWT_SECRET || 'school-bus-tracking-secret-key-202
 const JWT_EXPIRES_IN = '24h';
 
 function getModelByRole(role) {
-  if (role === 'admin') return Admin;
+  if (role === 'admin' || role === 'teacher' || role === 'school') return Admin;
   if (role === 'parent') return Parent;
   if (role === 'driver') return DriverUser;
-  return null;
+  return Admin;
 }
 
 exports.register = async (req, res) => {
@@ -158,6 +158,20 @@ exports.login = async (req, res) => {
 
 exports.logout = (req, res) => {
   return res.status(200).json({ success: true, message: 'Logout successful' });
+};
+
+exports.refreshToken = (req, res) => {
+  try {
+    const { userId, email, role, schoolId, driverId } = req.user;
+    const token = jwt.sign(
+      { userId, email, role, schoolId: schoolId || null, driverId: driverId || null },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN }
+    );
+    return res.status(200).json({ success: true, token });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Server error', error: error.message });
+  }
 };
 
 exports.getProfile = (req, res) => {

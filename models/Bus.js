@@ -30,6 +30,7 @@ const Bus = {
   },
 
   update(id, updates) {
+    console.log("BUS UPDATE DATA:", id, updates);
     const existing = this.getById(id);
     if (!existing) return null;
     const merged = { ...existing, ...updates };

@@ -52,9 +52,13 @@ exports.registerStudent = (req, res) => {
     });
 
     res.status(201).json({ success: true, message: 'Student registered successfully', student: newStudent });
-  } catch (err) {
-    res.status(500).json({ success: false, message: 'Error registering student profile' });
-  }
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+        success: false,
+        message: error.message
+    });
+}
 };
 
 exports.getStudentById = (req, res) => {
