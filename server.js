@@ -69,57 +69,41 @@ app.use((req, res, next) => {
   next();
 });
 
-// Serve static frontend files
-const frontendPath = path.join(__dirname, '..', 'frontend');
-app.use(express.static(frontendPath));
-
-app.get('/health', (req, res) => {
-  try {
-    const { getDb } = require('./config/db');
-    getDb().prepare('SELECT 1').get();
-    res.json({
-      success: true,
-      status: 'ok',
-      database: 'sqlite',
-      websocket: Boolean(app.get('wsServer')),
-      services: {
-        authentication: true,
-        gps: true,
-        attendance: true,
-        chat: true,
-        notifications: true
-      },
-      timestamp: new Date().toISOString()
-    });
-  } catch (err) {
-    res.status(500).json({
-      success: false,
-      status: 'error',
-      message: err.message
-    });
-  }
-});
-
-// API Routes
+// Authentication routes
 app.use('/api/auth', authRoutes);
+
+// Data routes
+app.use('/api/data', dataRoutes); // Secure scoped data endpoints
+
+// Attendance routes
+app.use('/api/attendance', attendanceRoutes);
+app.use('/api/class-attendance', classAttendanceRoutes);
+
+// Other API routes
 app.use('/api/buses', busRoutes);
 app.use('/api/students', studentRoutes);
-app.use('/api/attendance', attendanceRoutes);
-app.use('/api/data', dataRoutes); // Secure scoped data endpoints
 app.use('/api/drivers', driverRoutes); // Driver CRUD & assignment
 app.use('/api/delay', delayRoutes);
 app.use('/api/holidays', holidayRoutes);
 app.use('/api/settings', settingsRoutes);
-app.use('/api/chat', chatRoutes);
-app.use('/api/class-attendance', classAttendanceRoutes);
 
-// Fallback: serve frontend dashboard html files directly for SPA routing if needed
-app.get('*', (req, res, next) => {
-  // If API request, let Express handle 404 naturally
-  if (req.url.startsWith('/api')) {
-    return next();
-  }
-  res.sendFile(path.join(__dirname, '..', 'frontend', 'index.html'));
+// Chat / socket routes
+app.use('/api/chat', chatRoutes);
+
+// Health check route
+app.get(['/api/health', '/health'], (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'RouteVerse Backend'
+  });
+});
+
+// Final fallback route
+app.get('*', (req, res) => {
+  res.json({
+    success: true,
+    message: 'RouteVerse Backend Running'
+  });
 });
 
 // Global error handler
